@@ -1,0 +1,95 @@
+
+version: '3.8'
+
+services:
+  mysql_db:
+    image: mysql:8.0
+    container_name: mysql_db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: tienda_db
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - tienda-net
+    deploy:
+      resources:
+        limits:
+          memory: 400M
+    restart: unless-stopped
+
+  inventory-service:
+    build: ./inventory-service
+    container_name: inventory_service
+    environment:
+      - PORT=3001
+      - DB_HOST=mysql_db
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+      - DB_DATABASE=tienda_db
+    ports:
+      - "3001:3001"
+    depends_on:
+      - mysql_db
+    networks:
+      - tienda-net
+    deploy:
+      resources:
+        limits:
+          memory: 150M
+    restart: unless-stopped
+
+  inventory-service-replica:
+    build: ./inventory-service
+    container_name: inventory_service_replica
+    environment:
+      - PORT=3001
+      - DB_HOST=mysql_db
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+      - DB_DATABASE=tienda_db
+    ports:
+      - "3003:3001"
+    depends_on:
+      - mysql_db
+    networks:
+      - tienda-net
+    deploy:
+      resources:
+        limits:
+          memory: 150M
+    restart: unless-stopped
+
+  sales_service:
+    build: ./sales-service
+    container_name: sales_service
+    environment:
+      - PORT=3002
+      - DB_HOST=mysql_db
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+      - DB_DATABASE=tienda_db
+      - INVENTORY_URL=http://inventory_service:3001
+    ports:
+      - "3002:3002"
+    depends_on:
+      - inventory-service
+      - mysql_db
+    networks:
+      - tienda-net
+    deploy:
+      resources:
+        limits:
+          memory: 150M
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+
+networks:
+  tienda-net:
+    driver: bridge
+
