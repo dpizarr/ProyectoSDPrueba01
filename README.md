@@ -10,5 +10,5 @@ Arquitectura de microservicios basada en Node.js, Express, Docker y MySQL desple
 ## Instrucciones de Instalación y Ejecución
 1. Clonar el repositorio en la instancia de AWS EC2:
    ```bash
-   git clone [https://github.com/dpizarr/ProyectoSDPrueba01.git](https://github.com/dpizarr/ProyectoSDPrueba01.git)
+   git clone [https://github.com/dpizarr/ProyectoSDPrueba01.git]
    cd ProyectoSDPrueba01
